@@ -409,7 +409,7 @@ Planetary textures were adapted through spherical projection, rotation, illumina
 
 ### Development Acknowledgments
 
-AI-assisted development was used for portions of the interactive frontend, graphics implementation, deployment preparation, and technical documentation.
+i am da goat.
 
 ---
 
@@ -417,7 +417,7 @@ AI-assisted development was used for portions of the interactive frontend, graph
 
 **Giovanny Rosales**
 
-M.S. Computational Physics | B.S. Physics, Specialization in Astrophysics
+2nd Year PhD Astronomy | M.S. Computational Physics | B.S. Physics, Specialization in Astrophysics
 
 Research interests include computational astrophysics, orbital mechanics, numerical simulations, stellar astrophysics, machine learning, and scientific computing.
 
@@ -426,6 +426,6 @@ Research interests include computational astrophysics, orbital mechanics, numeri
 
 ---
 
-> Another year, another 940 million kilometers traveled together. 🌎
+> Another year, another 940 million kilometers traveled together. Stay Strong, Stay Friendly, and Stay Curious! 🌎
 
 **Happy New Year!**
