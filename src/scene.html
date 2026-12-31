@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Midnight Orbit</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #030711;
+      color: #f9f7ef;
+      margin: 0;
+      font:
+        15px Arial,
+        sans-serif;
+      overflow: hidden;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    header,
+    footer,
+    #bar,
+    #info {
+      position: fixed;
+      left: 4%;
+      right: 4%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header {
+      top: 5%;
+      align-items: flex-start;
+    }
+    small,
+    label {
+      font: 11px monospace;
+      letter-spacing: 2px;
+      color: #98dcef;
+      text-transform: uppercase;
+    }
+    h1 {
+      font:
+        clamp(25px, 3.6vw, 64px) Georgia,
+        serif;
+      margin: 6px 0;
+      color: #ffe5b7;
+    }
+    #count {
+      font: clamp(20px, 3vw, 54px) monospace;
+      margin-top: 6px;
+    }
+    #local,
+    #place {
+      color: #ccdae6;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    #bar {
+      bottom: 6%;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    select,
+    button {
+      color: white;
+      font:
+        14px Arial,
+        sans-serif;
+      background: #0c1829eb;
+      border: 1px solid #415368;
+      border-radius: 9px;
+      padding: 10px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #acdbed;
+    }
+    button[aria-pressed="true"] {
+      color: #071424;
+      background: #a5ecfb;
+    }
+    #city {
+      max-width: 205px;
+    }
+    footer {
+      bottom: 1.6%;
+      justify-content: center;
+      gap: 10px;
+      color: #a5b6c9;
+      font:
+        11px Arial,
+        sans-serif;
+    }
+    a {
+      color: inherit;
+    }
+    #info {
+      top: 68%;
+      justify-content: center;
+      color: #abdbee;
+      font: 14px monospace;
+      text-shadow: 0 1px 5px black;
+    }
+    #party {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(
+        ellipse at center,
+        #040612ec,
+        transparent 66%
+      );
+      font:
+        clamp(24px, 4vw, 72px) Georgia,
+        serif;
+      pointer-events: none;
+    }
+    #party b {
+      display: block;
+      font:
+        clamp(85px, 14vw, 220px) Georgia,
+        serif;
+      color: #ffdb96;
+      text-shadow: 0 0 38px #ffa24260;
+    }
+    #party.show {
+      display: flex;
+      animation: pop 0.48s ease-out;
+    }
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: scale(0.77);
+      }
+    }
+    @media (max-width: 720px) {
+      header {
+        display: block;
+        top: 3%;
+      }
+      #right {
+        text-align: left !important;
+        margin-top: 15px;
+      }
+      #count {
+        font-size: 27px;
+      }
+      #bar {
+        bottom: 8%;
+        gap: 5px;
+      }
+      select,
+      button {
+        padding: 8px;
+        font-size: 13px;
+      }
+      #city {
+        max-width: 145px;
+      }
+      footer {
+        flex-wrap: wrap;
+        font-size: 10px;
+        gap: 4px;
+      }
+      #info {
+        font-size: 12px;
+        top: 69%;
+      }
+    }
+    @media (max-height: 530px) {
+      header {
+        display: flex;
+        top: 2%;
+      }
+      #bar {
+        bottom: 6%;
+      }
+      footer,
+      #info,
+      #place {
+        display: none;
+      }
+      #right {
+        margin: 0;
+      }
+      select,
+      button {
+        padding: 6px;
+      }
+    }
+
+    #aboutModal {
+    position: fixed;
+    width: min(90vw, 560px);
+    max-height: 85vh;
+    overflow-y: auto;
+
+    background: rgba(6, 12, 26, 0.88);
+    backdrop-filter: blur(18px);
+
+    border: 1px solid rgba(255, 218, 150, 0.4);
+    border-radius: 24px;
+
+    padding: 35px;
+    color: white;
+    text-align: center;
+
+    box-shadow: 0 0 80px rgba(75, 135, 255, 0.18);
+}
+
+#aboutModal[open] {
+    animation: fadeIn 0.6s ease-out;
+}
+
+#aboutModal::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.aboutContent h2 {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    font-weight: normal;
+    color: #ffda96;
+}
+
+.aboutContent p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #d4e4f5;
+}
+
+.aboutContent h3 {
+    font-size: 28px;
+    letter-spacing: 6px;
+    color: #ffda96;
+}
+
+.planetIcon {
+    font-size: 55px;
+}
+
+.signature {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 22px !important;
+}
+
+#closeAbout {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    font-size: 28px;
+}
+
+#explore {
+    margin-top: 15px;
+    padding: 12px 25px;
+    border: 1px solid #ffda96;
+    color: #ffda96;
+    border-radius: 30px;
+    transition: 0.3s;
+}
+
+#explore:hover {
+    background: #ffda96;
+    color: #030711;
+}
+
+#about {
+    color: #ffda96;
+    border-color: #ffda96;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+#aboutModal {
+    width: min(92vw, 600px);
+    max-height: 90vh;
+    padding: 28px 36px;
+}
+
+.planetIcon {
+    font-size: 45px;
+    margin: 0;
+    line-height: 1;
+}
+
+.aboutContent h2 {
+    font-size: 32px;
+    margin: 16px 0 20px;
+    line-height: 1.2;
+}
+
+.aboutContent p {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 12px 0;
+    text-wrap: pretty;
+}
+
+.aboutContent h3 {
+    font-size: 26px;
+    letter-spacing: 5px;
+    margin: 16px 0;
+}
+
+.aboutContent .signature {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 21px !important;
+    margin: 8px 0 18px;
+}
+
+.aboutContent .footnote {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #91a4bc;
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+#explore {
+    margin-top: 18px;
+}
+
+@media (max-width: 600px) {
+
+    #aboutModal {
+        padding: 24px 20px;
+        max-height: 88dvh;
+    }
+
+    .planetIcon {
+        font-size: 38px;
+    }
+
+    .aboutContent h2 {
+        font-size: 26px;
+        margin: 12px 0 16px;
+        text-wrap: balance;
+    }
+
+    .aboutContent p {
+        font-size: 15px;
+        line-height: 1.45;
+        margin: 10px 0;
+    }
+
+    .aboutContent h3 {
+        font-size: 23px;
+        margin: 14px 0;
+    }
+
+    .aboutContent .footnote {
+        font-size: 11px;
+    }
+}
+
+  </style>
+  <canvas id="sky"></canvas>
+  <header>
+    <div>
+      <small id="mode">Loading textures</small>
+      <h1>Midnight Orbit</h1>
+      <div id="place"></div>
+    </div>
+    <div id="right" style="text-align: right">
+      <small id="until"></small>
+      <div id="count"></div>
+      <div id="local"></div>
+    </div>
+  </header>
+  <div id="info"></div>
+  <div id="party">
+    <div>Happy New Year!<b id="yy"></b></div>
+  </div>
+  <div id="bar">
+    <select id="state" aria-label="US state"></select
+    ><select id="city" aria-label="City"></select>
+    <button id="live">Live</button><button id="demo">Replay orbit</button
+    ><button id="test">Test midnight</button
+    ><button id="full">Full screen</button>
+    <button id="about">💫 A Message from Gio</button>
+  </div>
+  <footer>
+    <span
+      >Textures adapted from
+      <a href="https://www.solarsystemscope.com/textures/"
+        >Solar System Scope</a
+      >
+      ·
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span
+    ><span
+      >US cities from <a href="https://www.geonames.org/">GeoNames</a> ·
+      <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+        >JPL elements</a
+      ></span
+    >
+  </footer>
+  <dialog id="aboutModal">
+
+    <button id="closeAbout" aria-label="Close">×</button>
+
+    <div class="aboutContent">
+
+        <div class="planetIcon">🌎</div>
+
+        <h2>Another Trip Around the Sun</h2>
+
+        <p>
+            Humans often forget what really happens
+            on New Year's, astronomically.
+        </p>
+
+        <p>
+            Every year, we travel approximately
+            <strong>940 million kilometers</strong>
+            around the Sun, together.
+        </p>
+
+        <p>
+            Regardless of where we are, what we've
+            accomplished, what we've lost, or what
+            we've been through, we have all been
+            passengers on the same planet.
+        </p>
+
+        <p>
+            I hope this serves as a reminder that despite
+            everything we go through, we've once again
+            completed one of the longest journeys of our lives
+            around the Sun...
+        </p>
+
+        <h3>TOGETHER.</h3>
+
+        <p>Happy New Year! ❤️</p>
+
+        <p class="signature">— Gio</p>
+
+        <p> 
+            PS. All astronomical textures are publicly available
+            scientific assets which means NO AI-generated images were used!! :p
+            The orbital motion is calculated using actual physics
+            and numerical methods. tehe :)
+        </p>
+
+        <button id="explore">
+            Explore the Universe
+        </button>
+
+    </div>
+
+</dialog>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      db = CITY_DATA,
+      track = IVP_DATA;
+    const state = $("state"),
+      city = $("city"),
+      cv = $("sky"),
+      g = cv.getContext("2d"),
+      pi = Math.PI,
+      tau = 2 * pi,
+      day = 86400000;
+    let zone, fmt, clock, mode, begin, target, year, jan, prev, lock;
+    function midnight(y) {
+      const base = Date.UTC(y, 0, 1);
+      let t = base;
+      for (let j = 0; j < 3; j++) {
+        let p = parts(t);
+        t +=
+          base -
+          Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      }
+      return t;
+    }
+    function parts(t) {
+      return Object.fromEntries(
+        fmt.formatToParts(t).map((p) => [p.type, +p.value]),
+      );
+    }
+    function choose(m) {
+      mode = m;
+      begin = performance.now();
+      zone = db[state.value][city.value];
+      fmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone,
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+        second: "numeric",
+        hourCycle: "h23",
+      });
+      clock = new Intl.DateTimeFormat("en-US", {
+        timeZone: zone,
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+        timeZoneName: "short",
+      });
+      const now = Date.now(),
+        y = parts(now).year;
+      year =
+        m === "demo"
+          ? 2027
+          : y + (m === "live" && now - midnight(y) < 60000 ? 0 : 1);
+      target = midnight(year);
+      jan = midnight(year - 1);
+      prev = null;
+      $("mode").textContent = {
+        live: "● Live · Local time",
+        demo: "Replay · One orbit",
+        test: "Preview · Midnight test",
+      }[m];
+      $("place").textContent =
+        city.value + ", " + state.value + "  ·  " + zone.replaceAll("_", " ");
+      for (let id of ["live", "demo", "test"])
+        $(id).setAttribute("aria-pressed", m === id);
+      try {
+        localStorage.setItem(
+          "orbit-city",
+          JSON.stringify([state.value, city.value]),
+        );
+      } catch {}
+    }
+    function cities(name) {
+      city.replaceChildren(
+        ...Object.keys(db[state.value]).map((s) => new Option(s, s)),
+      );
+      if (db[state.value][name]) city.value = name;
+      choose("live");
+    }
+    for (let st of Object.keys(db)) state.add(new Option(st, st));
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem("orbit-city"));
+    } catch {}
+    state.value = saved && db[saved[0]] ? saved[0] : "CA";
+    cities(saved?.[1] || "Los Angeles");
+    state.onchange = () => cities();
+    city.onchange = () => choose("live");
+    for (let id of ["live", "demo", "test"]) $(id).onclick = () => choose(id);
+    $("full").onclick = async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        $("full").textContent = "Use browser full screen";
+      }
+    };
+    document.onfullscreenchange = () => {
+      $("full").textContent = document.fullscreenElement
+        ? "Exit full screen"
+        : "Full screen";
+    };
+    async function stay() {
+      try {
+        if (!document.hidden && (!lock || lock.released))
+          lock = await navigator.wakeLock.request("screen");
+      } catch {}
+    }
+    document.addEventListener("visibilitychange", stay);
+    document.addEventListener("click", stay);
+    // JPL 1800–2050 Earth–Moon barycenter, planar projection in perihelion axes.
+    function jpl(t) {
+      let T = (t / day - 10957.5) / 36525,
+        e = 0.01671123 - 0.00004392 * T,
+        a = 1.00000261 + 0.00000562 * T;
+      let M =
+          (((100.46457166 - 102.93768193 + (35999.37244981 - 0.32327364) * T) %
+            360) *
+            pi) /
+          180,
+        E = M;
+      for (let i = 0; i < 5; i++)
+        E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      return [a * (Math.cos(E) - e), a * Math.sqrt(1 - e * e) * Math.sin(E)];
+    }
+    function ivp(p) {
+      if (p < 0) p += 1;
+      let k = Math.max(0, Math.min(1, p)) * (track.length - 1),
+        i = Math.min(track.length - 2, Math.floor(k));
+      return track[i].map((x, j) => x + (track[i + 1][j] - x) * (k - i));
+    }
+    async function image(src) {
+      let im = new Image();
+      im.src = src;
+      await im.decode();
+      return im;
+    }
+    function buffer(n, h = n) {
+      let b = document.createElement("canvas");
+      b.width = n;
+      b.height = h;
+      return b;
+    }
+    function pixels(im) {
+      let c = buffer(2048, 1024).getContext("2d");
+      c.drawImage(im, 0, 0);
+      return c.getImageData(0, 0, 2048, 1024).data;
+    }
+    let sky, solar, land, night, cloud;
+    const sun = buffer(320),
+      earth = buffer(128),
+      tilt = 0.5,
+      depth = Math.sqrt(1 - tilt * tilt);
+    function globe(b, spin = 0, x = 1, y = 0) {
+      const c = b.getContext("2d"),
+        n = b.width,
+        im = c.createImageData(n, n),
+        d = im.data,
+        r = Math.hypot(x, y);
+      for (let i = 0; i < n * n; i++) {
+        let u = (((i % n) + 0.5) * 2) / n - 1,
+          v = 1 - ((Math.floor(i / n) + 0.5) * 2) / n,
+          z2 = 1 - u * u - v * v;
+        if (z2 < 0) continue;
+        let z = Math.sqrt(z2),
+          lat = b === sun ? v : v * depth + z * tilt,
+          row = Math.min(1023, Math.floor((0.5 - Math.asin(lat) / pi) * 1024)),
+          col =
+            Math.floor(
+              (0.5 +
+                Math.atan2(u, b === sun ? z : z * depth - v * tilt) / tau -
+                spin) *
+                2048,
+            ) & 2047,
+          k = (row * 2048 + col) * 4;
+        d[4 * i + 3] = 255;
+        if (b === sun) {
+          for (let j = 0; j < 3; j++)
+            d[4 * i + j] = solar[k + j] * (0.9 + 0.24 * z);
+          continue;
+        }
+        let dot = -(u * x + (v * tilt - z * depth) * y) / r,
+          L = Math.max(0, Math.min(1, 0.5 + 5 * dot)),
+          shade = 0.36 + 0.84 * Math.sqrt(Math.max(0, dot)),
+          a = cloud[k] / 255;
+        for (let j = 0; j < 3; j++)
+          d[4 * i + j] =
+            ((1 - a) * land[k + j] + 255 * a) * shade * (0.09 + 0.91 * L) +
+            night[k + j] * (1 - L) * 1.7 +
+            (1 - z) ** 3 * [58, 136, 220][j];
+      }
+      c.putImageData(im, 0, 0);
+    }
+    function fireworks(t, w, h) {
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      for (let k = Math.max(0, Math.floor(t * 3) - 5); k <= t * 3; k++) {
+        let age = t - k / 3,
+          x = w * ((k % 2 ? 0.72 : 0.08) + 0.2 * Math.abs(Math.sin(k * 71))),
+          y = h * (0.22 + 0.46 * Math.abs(Math.sin(k * 23)));
+        g.strokeStyle = ["#edb55c", "#6ed4ff", "#eb8ea8", "#bc97ff"][k % 4];
+        g.globalAlpha = Math.max(0, 1 - age / 1.6);
+        g.lineWidth = 1.6;
+        g.beginPath();
+        for (let j = 0; j < 86; j++) {
+          let th = j * 2.4 + k,
+            R =
+              Math.min(w, h) *
+              (0.07 + 0.15 * Math.abs(Math.sin(j * 94))) *
+              (1 - Math.exp(-2 * age)),
+            dx = R * Math.cos(th),
+            dy = R * Math.sin(th);
+          g.moveTo(x + 0.9 * dx, y + 0.9 * dy + 40 * age * age);
+          g.lineTo(x + dx, y + dy + 48 * age * age);
+        }
+        g.stroke();
+      }
+      g.restore();
+    }
+    const pad = (x) => String(x).padStart(2, "0");
+    function frame(stamp) {
+      let elapsed = stamp - begin,
+        now = Date.now();
+      if (mode === "demo") {
+        // Linear motion, then cubic easing to real-time speed at ten seconds left.
+        let u = Math.max(0, Math.min(1, elapsed / 18000)),
+          q = (u - 0.72) / 0.28,
+          f = u < 0.72 ? u : 0.72 + 0.28 * (q + q * q - q * q * q);
+        now =
+          elapsed < 18000
+            ? jan + (target - jan - 28000) * f + elapsed
+            : target + elapsed - 28000;
+      } else if (mode === "test") now = target + elapsed - 10000;
+      let delta = target - now;
+      if (delta < -(mode === "live" ? 60000 : 12000)) {
+        choose("live");
+        return requestAnimationFrame(frame);
+      }
+      let sec = Math.max(0, Math.ceil(delta / 1000)),
+        p = Math.max(0, Math.min(1, (now - jan) / (target - jan)));
+      $("local").textContent = clock.format(now);
+      $("until").textContent =
+        delta > 0 ? "Until " + year : "January 1 · " + year;
+      $("count").textContent =
+        delta > 0
+          ? (sec >= 86400 ? Math.floor(sec / 86400) + "d  " : "") +
+            [Math.floor(sec / 3600) % 24, Math.floor(sec / 60) % 60, sec % 60]
+              .map(pad)
+              .join(":")
+          : "00:00:00";
+      $("party").classList.toggle("show", delta <= 0);
+      $("yy").textContent = year;
+      let w = innerWidth,
+        h = innerHeight,
+        D = Math.min(devicePixelRatio, 2);
+      if (cv.width !== Math.round(w * D) || cv.height !== Math.round(h * D)) {
+        cv.width = Math.round(w * D);
+        cv.height = Math.round(h * D);
+      }
+      g.setTransform(D, 0, 0, D, 0, 0);
+      g.fillStyle = "#030612";
+      g.fillRect(0, 0, w, h);
+      const sw = Math.max(w, 2 * h);
+      g.globalAlpha = 0.86;
+      g.drawImage(sky, (w - sw) / 2, (h - sw / 2) / 2, sw, sw / 2);
+      g.globalAlpha = 1;
+      let A = Math.min(w * 0.404, h * 0.565),
+        cx = w * 0.5,
+        cy = h * (w <= 720 ? 0.525 : 0.495),
+        R = A * 0.146;
+      function pos(f) {
+        return mode === "demo" ? ivp(f) : jpl(jan + f * (target - jan));
+      }
+      function screen([x, y]) {
+        return [
+          cx + A * (x * 0.992 - y * 0.063),
+          cy - A * (y * tilt * 0.992 + x * 0.126),
+        ];
+      }
+      let [x, y] = mode === "demo" ? ivp(p) : jpl(now),
+        [ex, ey] = screen([x, y]);
+      g.beginPath();
+      for (let i = 0; i <= 360; i++) g.lineTo(...screen(pos(i / 360)));
+      g.strokeStyle = "#b1cbe385";
+      g.lineWidth = 1;
+      g.stroke();
+      let last = screen(pos(p - 0.21));
+      for (let j = 1; j <= 130; j++) {
+        let q = screen(pos(p - 0.21 * (1 - j / 130)));
+        g.beginPath();
+        g.moveTo(...last);
+        g.lineTo(...q);
+        g.strokeStyle = "rgba(134,224,255," + (j / 130) ** 2 + ")";
+        g.lineWidth = 1 + (3 * j) / 130;
+        g.stroke();
+        last = q;
+      }
+      let glow = g.createRadialGradient(cx, cy, R * 0.9, cx, cy, 4 * R);
+      glow.addColorStop(0, "#ffe590");
+      glow.addColorStop(0.08, "#ff842386");
+      glow.addColorStop(0.36, "#ff64152a");
+      glow.addColorStop(1, "#ff660000");
+      g.fillStyle = glow;
+      g.fillRect(cx - 4 * R, cy - 4 * R, 8 * R, 8 * R);
+      g.save();
+      g.translate(cx, cy);
+      g.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 280; i++) {
+        let b = i * 2.4,
+          r = R * (1.06 + 0.42 * Math.sin(i * 47 + stamp * 0.0008) ** 6);
+        g.beginPath();
+        g.moveTo(R * Math.cos(b), R * Math.sin(b));
+        g.lineTo(r * Math.cos(b), r * Math.sin(b));
+        g.strokeStyle = "#ffbc5011";
+        g.lineWidth = 2;
+        g.stroke();
+      }
+      g.restore();
+      g.drawImage(sun, cx - R, cy - R, 2 * R, 2 * R);
+      let spin = mode === "demo" ? p * 6 : (now / 86164090.5) % 1;
+      if (prev === null || Math.abs(spin - prev) > 0.00012) {
+        globe(earth, spin, x, y);
+        prev = spin;
+      }
+      let er = Math.max(13, A * 0.069);
+      g.shadowColor = "#58bdff";
+      g.shadowBlur = 12;
+      g.drawImage(earth, ex - er, ey - er, er * 2, er * 2);
+      g.shadowBlur = 0;
+      $("info").textContent =
+        delta <= 0
+          ? ""
+          : sec <= 10
+            ? sec + " s"
+            : Math.hypot(x, y).toFixed(5) +
+              " AU  ·  " +
+              (mode === "demo" ? "IVP replay" : "Estimated distance");
+      if (delta <= 0) fireworks(-delta / 1000, w, h);
+      requestAnimationFrame(frame);
+    }
+    Promise.all(
+      [
+        "@stars_milky_way@",
+        "@sun@",
+        "@earth_daymap@",
+        "@earth_nightmap@",
+        "@earth_clouds@",
+      ].map(image),
+    )
+      .then(([bg, ...maps]) => {
+        sky = bg;
+        [solar, land, night, cloud] = maps.map(pixels);
+        globe(sun);
+        choose(mode);
+        requestAnimationFrame(frame);
+      })
+      .catch((err) => {
+        $("info").textContent =
+          "Could not load textures. Open the exported HTML in a browser.";
+        console.error(err);
+      });
+
+      // Personal New Year's message
+
+const aboutModal = document.getElementById("aboutModal");
+
+const aboutButton = document.getElementById("about");
+
+const closeAbout = document.getElementById("closeAbout");
+
+const exploreButton = document.getElementById("explore");
+
+// Open message
+aboutButton.onclick = () => {
+    aboutModal.showModal();
+};
+
+// Close message
+closeAbout.onclick = () => {
+    aboutModal.close();
+};
+
+exploreButton.onclick = () => {
+    aboutModal.close();
+};
+
+// Remember that the visitor has read it
+aboutModal.addEventListener("close", () => {
+    try {
+        localStorage.setItem("gioMessageSeen", "true");
+    } catch {}
+});
+
+// Automatically display on first visit
+window.addEventListener("load", () => {
+
+    let seen = false;
+
+    try {
+        seen = localStorage.getItem("gioMessageSeen");
+    } catch {}
+
+    if (!seen) {
+        setTimeout(() => {
+
+            // Avoid interrupting the midnight countdown
+            const remaining = target - Date.now();
+
+            if (mode === "live" && remaining > 60000) {
+                aboutModal.showModal();
+            }
+
+        }, 1500);
+    }
+});
+
+// Close automatically before midnight
+setInterval(() => {
+
+    if (
+        aboutModal.open &&
+        mode === "live" &&
+        target - Date.now() <= 30000
+    ) {
+        aboutModal.close();
+    }
+
+}, 1000);
+  </script>
+</html>
